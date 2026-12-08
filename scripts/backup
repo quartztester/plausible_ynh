@@ -45,11 +45,8 @@ ch_password=$(ynh_app_setting_get --app=$app --key=ch_password)
 
 # Dump only real tables: materialized views are recreated by migrations on
 # restore and INSERT INTO a view is invalid anyway.
-clickhouse-client --password "$ch_password" --query "
-    SELECT name FROM system.tables
-    WHERE database = 'plausible_events_db'
-      AND engine NOT IN ('MaterializedView', 'View', 'Dictionary', 'LiveView')
-    ORDER BY name" | while read -r table; do
+ch_tables_query="SELECT name FROM system.tables WHERE database = 'plausible_events_db' AND engine NOT IN ('MaterializedView', 'View', 'Dictionary', 'LiveView') ORDER BY name"
+clickhouse-client --password "$ch_password" --query "$ch_tables_query" | while read -r table; do
     clickhouse-client --password "$ch_password" \
         --query "SELECT * FROM plausible_events_db.\"$table\" FORMAT Native" \
         > "./clickhouse/${table}.native"

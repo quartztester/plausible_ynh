@@ -26,7 +26,6 @@ _plausible_install_clickhouse() {
         && [ "$(dpkg-query --showformat='${Version}' --show clickhouse-server 2>/dev/null)" = "$CH_VERSION" ]; then
         return 0
     fi
-    ynh_script_progression "Installing ClickHouse $CH_VERSION from upstream repo..."
     mkdir -p /etc/apt/trusted.gpg.d
     wget --timeout=900 --quiet "$CH_KEY_URL" --output-document=- \
         | gpg --dearmor > /etc/apt/trusted.gpg.d/plausible_ch.gpg
